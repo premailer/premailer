@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+### Version 1.34.0
+
 - Improve parse speed for id and attribute selectors
 
 ### Version 1.33.0
