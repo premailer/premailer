@@ -483,6 +483,13 @@ END_HTML
     assert_match /#{html_special_characters}/, pm.to_inline_css
   end
 
+  def test_selectors_absent_from_document_do_not_match
+    css = "#missing { color: red } [data-missing] { color: red } missing { color: red } #present { color: blue } [title] { margin: 0 }"
+    html = '<p id="present" title="t">x</p><span>y</span>'
+    pm = Premailer.new(html, with_html_string: true, css_string: css, html_fragment: true)
+    assert_equal '<p id="present" title="t" style="color: blue; margin: 0;">x</p><span>y</span>', pm.to_inline_css
+  end
+
   def test_html_fragment_with_default_encoding
     [:nokogiri, :nokogiri_fast, :nokogumbo].each do |adapter|
       pm = Premailer.new('<p class="a">é</p>', with_html_string: true, css_string: '.a { color: red }', html_fragment: true, adapter: adapter)
