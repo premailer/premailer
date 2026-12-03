@@ -228,9 +228,9 @@ class Premailer
       end
 
       # Whether `selector` can match something, false means its document-wide search can be skipped.
-      # Selectors with a functional pseudo-class (e.g. :not(...)) can match by the absence of a token
-      # and escapes can hide token boundaries, so those are always searched.
       def selector_can_match?(selector, tokens_in_doc) # :nodoc:
+        # Selectors with a functional pseudo-class (e.g. :not(...)) can match by the absence of a token
+        # and escapes can hide token boundaries, so those are always searched.
         return true if selector.include?("(") || selector.include?("\\")
 
         # An attribute selector needs its named attribute to exist
