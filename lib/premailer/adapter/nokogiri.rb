@@ -62,7 +62,7 @@ class Premailer
                 @unmergable_rules.add_rule_set!(CssParser::RuleSet.new(selectors: selector, block: declaration))
               end
 
-              next if selector_cannot_match?(selector, tokens_in_doc)
+              next unless selector_can_match?(selector, tokens_in_doc)
 
               # Change single ID CSS selectors into xpath so that we can match more
               # than one element.  Added to work around dodgy generated code.
@@ -227,20 +227,22 @@ class Premailer
         [merged.declarations_to_s, attributes]
       end
 
-      # Whether `selector` can be skipped because it matches nothing.
+      # Whether `selector` can match something, false means its document-wide search can be skipped.
       # Selectors with a functional pseudo-class (e.g. :not(...)) can match by the absence of a token
-      # and escapes can hide token boundaries, so those are never skipped.
-      def selector_cannot_match?(selector, tokens_in_doc) # :nodoc:
-        return false if selector.include?("(") || selector.include?("\\")
+      # and escapes can hide token boundaries, so those are always searched.
+      def selector_can_match?(selector, tokens_in_doc) # :nodoc:
+        return true if selector.include?("(") || selector.include?("\\")
 
         # An attribute selector needs its named attribute to exist
-        return true if selector.scan(ATTR_IN_SELECTOR).any? { |(n)| !tokens_in_doc[:attrs].include?(n) }
+        return false unless selector.scan(ATTR_IN_SELECTOR).all? { |(n)| tokens_in_doc[:attrs].include?(n) }
 
         # Drop attribute selectors so a quoted value (e.g. [href$=".pdf"]) is not mistaken for a class or id
         structural = selector.gsub(/\[[^\]]*\]/, "")
-        structural.scan(CLASS_IN_SELECTOR).any? { |(n)| !tokens_in_doc[:classes].include?(n) } ||
-          structural.scan(ID_IN_SELECTOR).any? { |(n)| !tokens_in_doc[:ids].include?(n) } ||
-          structural.scan(TYPE_IN_SELECTOR).any? { |(n)| !tokens_in_doc[:types].include?(n.downcase) }
+
+        # Every class, id and element type the selector names must exist somewhere in the document
+        structural.scan(CLASS_IN_SELECTOR).all? { |(n)| tokens_in_doc[:classes].include?(n) } &&
+          structural.scan(ID_IN_SELECTOR).all? { |(n)| tokens_in_doc[:ids].include?(n) } &&
+          structural.scan(TYPE_IN_SELECTOR).all? { |(n)| tokens_in_doc[:types].include?(n.downcase) }
       end
 
       # Build an expanded rule set for folding. Returns nil (and optionally
