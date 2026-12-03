@@ -6,11 +6,10 @@ class Premailer
     # Nokogiri adapter
     module Nokogiri
       WIDTH_AND_HIGHT = ['width', 'height'].freeze
-      # Selectors made only of element names, classes, ids, combinators and
-      # pseudo-classes without arguments: no attribute, string, function or escape
-      # can hide a "." that is not a class.
-      PLAIN_SELECTOR = /\A[\w\s.#>+~*:-]+\z/
       CLASS_IN_SELECTOR = /\.([\w-]+)/
+      ID_IN_SELECTOR = /#([\w-]+)/
+      ATTR_IN_SELECTOR = /\[\s*([\w-]+)/
+      TYPE_IN_SELECTOR = /(?:\A|[\s>+~])([a-zA-Z][\w-]*)/
 
       include AdapterHelper::RgbToHex
       # Merge CSS into the HTML document.
@@ -36,9 +35,14 @@ class Premailer
           rs = rule_set_cache.fetch(style) { rule_set_cache[style] = build_rule_set(style, 1000) }
           rules_by_node[el] = rs ? [rs] : []
         end
-        # A selector requiring a class that no element carries cannot match:
-        # skip its (costly) document-wide search.
-        classes_in_doc = doc.xpath('.//@class').flat_map { |attribute| attribute.value.split }.to_set
+        # A selector requiring a class, id, attribute or element type that no node in the document
+        # carries cannot match: skip its (costly) document-wide search.
+        tokens_in_doc = {
+          classes: doc.xpath('.//@class').flat_map { |attribute| attribute.value.split }.to_set,
+          ids: doc.xpath('.//@id').map(&:value).to_set,
+          attrs: doc.xpath('.//@*').map(&:name).to_set,
+          types: doc.xpath('.//*').map { |node| node.name.downcase }.to_set
+        }
 
         # Iterate through the rules and merge them into the HTML
         @css_parser.each_selector(:all) do |selector, declaration, specificity, media_types|
@@ -58,7 +62,7 @@ class Premailer
                 @unmergable_rules.add_rule_set!(CssParser::RuleSet.new(selectors: selector, block: declaration))
               end
 
-              next if selector_requires_absent_class?(selector, classes_in_doc)
+              next if selector_cannot_match?(selector, tokens_in_doc)
 
               # Change single ID CSS selectors into xpath so that we can match more
               # than one element.  Added to work around dodgy generated code.
@@ -223,9 +227,20 @@ class Premailer
         [merged.declarations_to_s, attributes]
       end
 
-      def selector_requires_absent_class?(selector, classes_in_doc) # :nodoc:
-        PLAIN_SELECTOR.match?(selector) &&
-          selector.scan(CLASS_IN_SELECTOR).any? { |(name)| !classes_in_doc.include?(name) }
+      # Whether `selector` provably matches no element, so its document-wide search can be skipped.
+      # Selectors with a functional pseudo-class (e.g. :not(...)) can match by the absence of a token
+      # and escapes can hide token boundaries, so those are never skipped.
+      def selector_cannot_match?(selector, tokens_in_doc) # :nodoc:
+        return false if selector.include?("(") || selector.include?("\\")
+
+        # An attribute selector needs its named attribute to exist
+        return true if selector.scan(ATTR_IN_SELECTOR).any? { |(n)| !tokens_in_doc[:attrs].include?(n) }
+
+        # Drop attribute selectors so a quoted value (e.g. [href$=".pdf"]) is not mistaken for a class or id
+        structural = selector.gsub(/\[[^\]]*\]/, "")
+        structural.scan(CLASS_IN_SELECTOR).any? { |(n)| !tokens_in_doc[:classes].include?(n) } ||
+          structural.scan(ID_IN_SELECTOR).any? { |(n)| !tokens_in_doc[:ids].include?(n) } ||
+          structural.scan(TYPE_IN_SELECTOR).any? { |(n)| !tokens_in_doc[:types].include?(n.downcase) }
       end
 
       # Build an expanded rule set for folding. Returns nil (and optionally

@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+- Improve parse speed for id and attribute selectors
+
 ### Version 1.33.0
 
 * Remote `<link rel="stylesheet">` tags with an `integrity` attribute are verified before inlining
