@@ -39,9 +39,9 @@ class Premailer
         # carries cannot match: skip its (costly) document-wide search.
         tokens_in_doc = {
           classes: doc.xpath('.//@class').flat_map { |attribute| attribute.value.split }.to_set,
-          ids: doc.xpath('.//@id').map(&:value).to_set,
-          attrs: doc.xpath('.//@*').map(&:name).to_set,
-          types: doc.xpath('.//*').map { |node| node.name.downcase }.to_set
+          ids: doc.xpath('.//@id').to_set(&:value),
+          attrs: doc.xpath('.//@*').to_set(&:name),
+          types: doc.xpath('.//*').to_set { |node| node.name.downcase }
         }
 
         # Iterate through the rules and merge them into the HTML
