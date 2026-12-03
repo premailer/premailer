@@ -227,7 +227,7 @@ class Premailer
         [merged.declarations_to_s, attributes]
       end
 
-      # Whether `selector` provably matches no element, so its document-wide search can be skipped.
+      # Whether `selector` can be skipped because it matches nothing.
       # Selectors with a functional pseudo-class (e.g. :not(...)) can match by the absence of a token
       # and escapes can hide token boundaries, so those are never skipped.
       def selector_cannot_match?(selector, tokens_in_doc) # :nodoc:
