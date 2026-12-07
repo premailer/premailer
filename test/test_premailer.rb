@@ -720,6 +720,51 @@ END_HTML
     end
   end
 
+  def test_link_tag_does_not_read_local_files_from_html_string
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, "a.css"), ".x { color: red }")
+      html = %(<link rel="stylesheet" href="#{dir}/a.css"><p class="x">hi</p>)
+      out = Premailer.new(html, with_html_string: true, html_fragment: true).to_inline_css
+      refute_match(/color/, out)
+    end
+  end
+
+  def test_link_tag_local_files_confined_to_current_directory
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, "a.css"), ".x { color: red }")
+      html = %(<link rel="stylesheet" href="a.css"><p class="x">hi</p>)
+      Dir.chdir(dir) do
+        opts = { with_html_string: true, html_fragment: true, allow_local_files: true }
+        assert_match(/color/, Premailer.new(html, opts).to_inline_css)
+
+        escaped = html.sub("a.css", "../#{File.basename(dir)}/../../etc/hosts")
+        refute_match(/color/, Premailer.new(escaped, opts).to_inline_css)
+
+        file_uri = html.sub("a.css", "file:a.css")
+        refute_match(/color/, Premailer.new(file_uri, opts).to_inline_css)
+      end
+    end
+  end
+
+  def test_link_tag_local_file_errors_raise_with_io_exceptions
+    opts = { with_html_string: true, html_fragment: true, io_exceptions: true }
+    html = ->(href) { %(<link rel="stylesheet" href="#{href}"><p>hi</p>) }
+
+    error = assert_raises(IOError) { Premailer.new(html.call("a.css"), opts).to_inline_css }
+    assert_match(/local files are disabled/, error.message)
+
+    opts = opts.merge(allow_local_files: true)
+    file_uri_opts = opts.merge(base_url: "https://example.test/")
+    assert_match(/file: hrefs/, assert_raises(IOError) { Premailer.new(html.call("file:a.css"), file_uri_opts).to_inline_css }.message)
+    assert_match(/outside of/, assert_raises(IOError) { Premailer.new(html.call("/etc/hosts"), opts).to_inline_css }.message)
+    assert_match(/not a regular file/, assert_raises(IOError) { Premailer.new(html.call("nope.css"), opts).to_inline_css }.message)
+  end
+
+  def test_link_tag_ignores_device_files
+    html = %(<link rel="stylesheet" href="/dev/urandom"><p>hi</p>)
+    Premailer.new(html, with_html_string: true, html_fragment: true, allow_local_files: true).to_inline_css
+  end
+
   protected
 
   def inline_with_integrity_link(integrity, opts = {})

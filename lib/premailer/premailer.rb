@@ -172,6 +172,7 @@ class Premailer
   # @option options [Boolean] :io_exceptions Throws exceptions on I/O errors. Default is false.
   # @option options [Boolean] :rule_set_exceptions Throws exceptions on invalid values in CSS Parser rule sets. Default is true.
   # @option options [Boolean] :allow_local_network Allow css_parser to fetch remote CSS from local/private network hosts (disables its SSRF protection). Default is false.
+  # @option options [Boolean] :allow_local_files Allow <tt>link rel=stylesheet</tt> to read local files (inside the html file's directory, or the current directory when the html is not a file). Default is true when html is a local file path, false otherwise.
   # @option options [Boolean] :include_link_tags Whether to include css from <tt>link rel=stylesheet</tt> tags.  Default is true.
   # @option options [Boolean] :include_style_tags Whether to include css from <tt>style</tt> tags.  Default is true.
   # @option options [String] :input_encoding Manually specify the source documents encoding. This is a good idea. Default is ASCII-8BIT.
@@ -206,6 +207,7 @@ class Premailer
       :io_exceptions => false,
       :rule_set_exceptions => true,
       :allow_local_network => false,
+      :allow_local_files => nil,
       :include_link_tags => true,
       :include_style_tags => true,
       :input_encoding => 'ASCII-8BIT',
@@ -221,6 +223,10 @@ class Premailer
 
     @html_file = html
     @is_local_file = @options[:with_html_string] || Premailer.local_data?(html)
+
+    if @options[:allow_local_files].nil?
+      @options[:allow_local_files] = !@options[:with_html_string] && html.is_a?(String) && Premailer.local_data?(html)
+    end
 
     @css_files = [@options[:css]].flatten
 
@@ -310,6 +316,23 @@ class Premailer
     end
   end
 
+  MAX_LINKED_CSS_BYTES = 5 * 1024 * 1024
+
+  # Loads css named by an untrusted <link href>: confined to a root directory, regular files only, bounded size.
+  def load_css_from_linked_file!(path)
+    raise IOError, "Not loading #{path}: local files are disabled, use allow_local_files: true" unless @options[:allow_local_files]
+    raise IOError, "Not loading #{path}: file: hrefs are not allowed" if path.start_with?('file:')
+
+    root = File.expand_path(@html_file.is_a?(String) && !@options[:with_html_string] ? File.dirname(@html_file) : Dir.pwd)
+    expanded = File.expand_path(path)
+    raise IOError, "Not loading #{path}: outside of #{root}" unless expanded.start_with?(root + File::SEPARATOR)
+    raise IOError, "Not loading #{path}: not a regular file" unless File.file?(expanded)
+
+    load_css_from_string(File.read(expanded, MAX_LINKED_CSS_BYTES))
+  rescue StandardError => e
+    raise e if @options[:io_exceptions]
+  end
+
   def load_css_from_string(css_string)
     @css_parser.add_block!(css_string, { :base_uri => @base_url, :base_dir => @base_dir, :only_media_types => [:screen, :handheld] })
   end
@@ -352,7 +375,7 @@ class Premailer
 
           if Premailer.local_data?(link_uri)
             warn "Loading css from local file: " + link_uri if @options[:verbose]
-            load_css_from_local_file!(link_uri)
+            load_css_from_linked_file!(link_uri)
           else
             warn "Loading css from uri: " + link_uri if @options[:verbose]
             @css_parser.load_uri!(link_uri, { :only_media_types => [:screen, :handheld], :integrity => tag.attributes['integrity']&.to_s })
