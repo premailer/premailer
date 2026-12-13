@@ -325,7 +325,12 @@ class Premailer
 
     root = File.realpath(@html_file.is_a?(String) && !@options[:with_html_string] ? File.dirname(@html_file) : Dir.pwd)
     # realpath resolves symlinks, so links inside the root can not point outside of it
-    expanded = File.realpath(path) rescue raise(IOError, "Not loading #{path}: not a regular file")
+    expanded =
+      begin
+        File.realpath(path)
+      rescue SystemCallError
+        raise IOError, "Not loading #{path}: not a regular file"
+      end
     raise IOError, "Not loading #{path}: outside of #{root}" unless expanded.start_with?(root + File::SEPARATOR)
     raise IOError, "Not loading #{path}: not a regular file" unless File.file?(expanded)
 
