@@ -323,8 +323,9 @@ class Premailer
     raise IOError, "Not loading #{path}: local files are disabled, use allow_local_files: true" unless @options[:allow_local_files]
     raise IOError, "Not loading #{path}: file: hrefs are not allowed" if path.start_with?('file:')
 
-    root = File.expand_path(@html_file.is_a?(String) && !@options[:with_html_string] ? File.dirname(@html_file) : Dir.pwd)
-    expanded = File.expand_path(path)
+    root = File.realpath(@html_file.is_a?(String) && !@options[:with_html_string] ? File.dirname(@html_file) : Dir.pwd)
+    # realpath resolves symlinks, so links inside the root can not point outside of it
+    expanded = File.realpath(path) rescue raise(IOError, "Not loading #{path}: not a regular file")
     raise IOError, "Not loading #{path}: outside of #{root}" unless expanded.start_with?(root + File::SEPARATOR)
     raise IOError, "Not loading #{path}: not a regular file" unless File.file?(expanded)
 

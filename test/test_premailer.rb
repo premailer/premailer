@@ -746,6 +746,20 @@ END_HTML
     end
   end
 
+  def test_link_tag_local_files_do_not_follow_symlinks_out_of_root
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, "secret.css"), ".x { color: red }")
+      root = File.join(dir, "root")
+      Dir.mkdir(root)
+      File.symlink(File.join(dir, "secret.css"), File.join(root, "link.css"))
+      html = %(<link rel="stylesheet" href="link.css"><p class="x">hi</p>)
+      Dir.chdir(root) do
+        out = Premailer.new(html, with_html_string: true, html_fragment: true, allow_local_files: true).to_inline_css
+        refute_match(/color/, out)
+      end
+    end
+  end
+
   def test_link_tag_local_file_errors_raise_with_io_exceptions
     opts = { with_html_string: true, html_fragment: true, io_exceptions: true }
     html = ->(href) { %(<link rel="stylesheet" href="#{href}"><p>hi</p>) }
