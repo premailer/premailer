@@ -8,6 +8,7 @@ class Premailer
       WIDTH_AND_HEIGHT = ['width', 'height'].freeze
 
       include AdapterHelper::RgbToHex
+
       # Merge CSS into the HTML document.
       #
       # @return [String] an HTML.
@@ -28,10 +29,10 @@ class Premailer
         # Iterate through the rules and merge them into the HTML
         @css_parser.each_selector(:all) do |selector, declaration, specificity, media_types|
           # Save un-mergable rules separately
-          selector.gsub!(/:link([\s]*)+/i) { |_m| $1 }
+          selector.gsub!(/:link(\s*)+/i) { |_m| $1 }
 
           # Convert element names to lower case
-          selector.gsub!(/([\s]|^)([\w]+)/) { |_m| $1.to_s + $2.to_s.downcase }
+          selector.gsub!(/(\s|^)(\w+)/) { |_m| $1.to_s + $2.to_s.downcase }
 
           if Premailer.media_query?(media_types) || selector =~ Premailer::RE_UNMERGABLE_SELECTORS
             @unmergable_rules.add_rule_set!(CssParser::RuleSet.new(selectors: selector, block: declaration), media_types) unless @options[:preserve_styles]
@@ -46,7 +47,7 @@ class Premailer
               # Try the new index based technique. If not supported, fall back to the old brute force one.
               nodes = match_selector(index, all_nodes, descendants, selector) || doc.search(selector)
               nodes.each do |el|
-                if el.elem? && ((el.name != 'head') && (el.parent.name != 'head'))
+                if el.elem? && (el.name != 'head') && (el.parent.name != 'head')
                   # Add a style attribute or append to the existing one
                   block = "[SPEC=#{specificity}[#{declaration}]]"
                   el['style'] = (el.attributes['style'].to_s ||= '') + ' ' + block
@@ -67,7 +68,7 @@ class Premailer
           style = el.attributes['style'].to_s
 
           declarations = []
-          style.scan(/\[SPEC=([\d]+)\[(.[^\]]*)\]\]/m).each do |declaration|
+          style.scan(/\[SPEC=(\d+)\[(.[^\]]*)\]\]/m).each do |declaration|
             rs = CssParser::RuleSet.new(block: declaration[1].to_s, specificity: declaration[0].to_i)
             declarations << rs
           rescue ArgumentError => e
@@ -228,7 +229,7 @@ class Premailer
           thing = input
         elsif @is_local_file
           @base_dir = File.dirname(input)
-          thing = File.open(input, 'r')
+          thing = File.read(input)
         else
           thing = URI.parse(input).open
         end
@@ -238,7 +239,7 @@ class Premailer
         end
 
         return nil unless thing
-        doc = nil
+        nil
 
         # Handle HTML entities
         if (@options[:replace_html_entities] == true) && thing.is_a?(String)

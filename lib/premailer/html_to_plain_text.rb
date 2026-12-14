@@ -58,11 +58,11 @@ module HtmlToPlainText
 
     # handle headings (H1-H6)
     txt.gsub!(/(<\/h[1-6]>)/i, "\n\\1") # move closing tags to new lines
-    txt.gsub!(/[\s]*<h([1-6]+)[^>]*>[\s]*(.*)[\s]*<\/h[1-6]+>/i) do |_s|
+    txt.gsub!(/\s*<h([1-6]+)[^>]*>\s*(.*)\s*<\/h[1-6]+>/i) do |_s|
       hlevel = $1.to_i
 
       htext = $2
-      htext.gsub!(/<br[\s]*\/?>/i, "\n") # handle <br>s
+      htext.gsub!(/<br\s*\/?>/i, "\n") # handle <br>s
       htext.gsub!(/<\/?[^>]*>/i, '') # strip tags
 
       # determine maximum line length
@@ -87,12 +87,12 @@ module HtmlToPlainText
     end
 
     # wrap spans
-    txt.gsub!(/(<\/span>)[\s]+(<span)/mi, '\1 \2')
+    txt.gsub!(/(<\/span>)\s+(<span)/mi, '\1 \2')
 
     # lists -- TODO: should handle ordered lists
-    txt.gsub!(/[\s]*(<li[^>]*>)[\s]*/i, '* ')
+    txt.gsub!(/\s*(<li[^>]*>)\s*/i, '* ')
     # list not followed by a newline
-    txt.gsub!(/<\/li>[\s]*(?![\n])/i, "\n")
+    txt.gsub!(/<\/li>\s*(?!\n)/i, "\n")
 
     # paragraphs and line breaks
     txt.gsub!(/<\/p>/i, "\n\n")
@@ -116,7 +116,7 @@ module HtmlToPlainText
     txt.gsub!(/[ \t]+\n/, "\n") # space at end of lines
 
     # no more than two consecutive newlines
-    txt.gsub!(/[\n]{3,}/, "\n\n")
+    txt.gsub!(/\n{3,}/, "\n\n")
 
     # the word messes up the parens
     txt.gsub!(/\(([ \n])(http[^)]+)([\n ])\)/) do |_s|

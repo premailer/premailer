@@ -12,6 +12,7 @@ class Premailer
       TYPE_IN_SELECTOR = /(?:\A|[\s>+~])([a-zA-Z][\w-]*)/
 
       include AdapterHelper::RgbToHex
+
       # Merge CSS into the HTML document.
       #
       # @return [String] an HTML.
@@ -47,10 +48,10 @@ class Premailer
         # Iterate through the rules and merge them into the HTML
         @css_parser.each_selector(:all) do |selector, declaration, specificity, media_types|
           # Save un-mergable rules separately
-          selector.gsub!(/:link([\s]*)+/i) { |_m| $1 }
+          selector.gsub!(/:link(\s*)+/i) { |_m| $1 }
 
           # Convert element names to lower case
-          selector.gsub!(/([\s]|^)([\w]+)/) { |_m| $1.to_s + $2.to_s.downcase }
+          selector.gsub!(/(\s|^)(\w+)/) { |_m| $1.to_s + $2.to_s.downcase }
 
           if Premailer.media_query?(media_types) || selector =~ Premailer::RE_UNMERGABLE_SELECTORS
             @unmergable_rules.add_rule_set!(CssParser::RuleSet.new(selectors: selector, block: declaration), media_types) unless @options[:preserve_styles]
@@ -66,12 +67,12 @@ class Premailer
 
               # Change single ID CSS selectors into xpath so that we can match more
               # than one element.  Added to work around dodgy generated code.
-              selector.gsub!(/\A\#([\w_\-]+)\Z/, '*[@id=\1]')
+              selector.gsub!(/\A\#([\w_-]+)\Z/, '*[@id=\1]')
 
               rule_set = nil
               rule_set_missing = false
               doc.search(selector).each do |el|
-                if el.elem? && ((el.name != 'head') && (el.parent.name != 'head'))
+                if el.elem? && (el.name != 'head') && (el.parent.name != 'head')
                   # Enroll the element even when the rule below fails to build:
                   # the marker implementation wrote the style attribute before
                   # parsing, so matched elements end up with style="" when
@@ -317,7 +318,7 @@ class Premailer
           thing = input
         elsif @is_local_file
           @base_dir = File.dirname(input)
-          thing = File.open(input, 'r')
+          thing = File.read(input)
         else
           thing = URI.parse(input).open
         end
@@ -327,7 +328,7 @@ class Premailer
         end
 
         return nil unless thing
-        doc = nil
+        nil
 
         # Handle HTML entities
         if (@options[:replace_html_entities] == true) && thing.is_a?(String)
