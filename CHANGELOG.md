@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+### Version 1.35.0
+
 - `<link rel="stylesheet">` only reads local files when the html is a file path or
   `allow_local_files: true`, and then only regular files below the html file's directory (or the current directory),
   never `file:` hrefs, at most 5 MiB. Blocked or unreadable files raise `IOError` with `io_exceptions: true`
