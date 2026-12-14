@@ -60,8 +60,8 @@ class TestPremailer < Premailer::TestCase
   def test_self_closing_xhtml_tags
     [:nokogiri, :nokogiri_fast, :nokogumbo].each do |adapter|
       remote_setup('xhtml.html', :adapter => adapter)
-      assert_match /<br[\s]*\/>/, @premailer.to_s, "Using: #{adapter}"
-      assert_match /<br[\s]*\/>/, @premailer.to_inline_css, "Using: #{adapter}"
+      assert_match /<br\s*\/>/, @premailer.to_s, "Using: #{adapter}"
+      assert_match /<br\s*\/>/, @premailer.to_inline_css, "Using: #{adapter}"
     end
   end
 

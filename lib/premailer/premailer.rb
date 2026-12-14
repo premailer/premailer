@@ -110,23 +110,23 @@ class Premailer
   }.freeze
 
   # URI of the HTML file used
-  attr_reader   :html_file
+  attr_reader :html_file
 
   # base URL used to resolve links
-  attr_reader   :base_url
+  attr_reader :base_url
 
   # base directory used to resolve links for local files
   # @return [String] base directory
-  attr_reader   :base_dir
+  attr_reader :base_dir
 
   # unmergeable CSS rules to be preserved in the head (CssParser)
-  attr_reader   :unmergable_rules
+  attr_reader :unmergable_rules
 
   # processed HTML document (Nokogiri/Nokogumbo)
-  attr_reader   :processed_doc
+  attr_reader :processed_doc
 
   # source HTML document (Nokogiri/Nokogumbo)
-  attr_reader   :doc
+  attr_reader :doc
 
   # Warning levels
   module Warnings
@@ -433,14 +433,14 @@ class Premailer
   def media_type_ok?(media_types)
     media_types = media_types.to_s
     return true if media_types.nil? || media_types.empty?
-    media_types.split(/[\s]+|,/).any? { |media_type| media_type.strip =~ /screen|handheld|all/i }
+    media_types.split(/\s+|,/).any? { |media_type| media_type.strip =~ /screen|handheld|all/i }
   end
 
   def append_query_string(doc, queries)
     return doc if queries.nil?
 
     queries = +queries
-    queries.to_s.gsub!(/^[\?]*/, '').strip!
+    queries.to_s.gsub!(/^\?*/, '').strip!
     return doc if queries.empty?
 
     begin
@@ -455,7 +455,7 @@ class Premailer
       href = el.attributes['href'].to_s.strip
       next if href.nil? || href.empty?
 
-      next if /[\#\{\[\<\%]/.match?(href[0, 1]) # don't bother with anchors or special-looking links
+      next if /[\#{\[<%]/.match?(href[0, 1]) # don't bother with anchors or special-looking links
 
       begin
         href = Addressable::URI.parse(href)
@@ -489,7 +489,7 @@ class Premailer
   # Check for an XHTML doctype
   def xhtml?
     intro = @doc.to_xhtml.strip.split("\n")[0..2].join(' ')
-    is_xhtml = !!(intro =~ /w3c\/\/[\s]*dtd[\s]+xhtml/i)
+    is_xhtml = !!(intro =~ /w3c\/\/\s*dtd\s+xhtml/i)
     warn "Is XHTML? #{is_xhtml.inspect}\nChecked:\n#{intro}" if @options[:debug]
     is_xhtml
   end
@@ -515,14 +515,15 @@ class Premailer
       tags.each do |tag|
         # skip links that look like they have merge tags
         # and mailto, ftp, etc...
-        if /^([\%\<\{\#\[]|data:|tel:|file:|sms:|callto:|facetime:|mailto:|ftp:|gopher:|cid:)/i.match?(tag.attributes[attribute].to_s)
+        if /^([%<{\#\[]|data:|tel:|file:|sms:|callto:|facetime:|mailto:|ftp:|gopher:|cid:)/i.match?(tag.attributes[attribute].to_s)
           next
         end
 
         if /^http/i.match?(tag.attributes[attribute].to_s)
           begin
             merged = Addressable::URI.parse(tag.attributes[attribute])
-          rescue StandardError; next; end
+          rescue StandardError; next
+          end
         else
           begin
             merged = Premailer.resolve_link(tag.attributes[attribute].to_s, base_uri)
@@ -530,7 +531,8 @@ class Premailer
             begin
               next unless escape_attrs
               merged = Premailer.resolve_link(Addressable::URI.escape(tag.attributes[attribute].to_s), base_uri)
-            rescue StandardError; end
+            rescue StandardError
+            end
           end
         end
 
@@ -561,7 +563,7 @@ class Premailer
     elsif base_path.is_a?(Addressable::URI)
       resolved = base_path.join(path)
       Premailer.canonicalize(resolved)
-    elsif base_path.is_a?(String) && base_path =~ (/\A(?:(?:https?|ftp|file):)\/\//i)
+    elsif base_path.is_a?(String) && base_path =~ /\A(?:(?:https?|ftp|file):)\/\//i
       resolved = Addressable::URI.parse(base_path)
       resolved = resolved.join(path)
       Premailer.canonicalize(resolved)
@@ -595,7 +597,7 @@ class Premailer
 
     # Get a list off CSS properties
     @processed_doc.search("*[@style]").each do |el|
-      el.attributes['style'].to_s.gsub(/([\w\-]+)[\s]*:/i) do |_s|
+      el.attributes['style'].to_s.gsub(/([\w-]+)\s*:/i) do |_s|
         properties.push($1)
       end
     end

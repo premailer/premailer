@@ -214,7 +214,7 @@ END_HTML
     assert_plaintext 'Link ( [[!unsubscribe]] )', '<a href="[[!unsubscribe]]">Link</a>'
 
     # empty link gets dropped, and shouldn't run forever
-    assert_plaintext((("This is some more text\n\n" * 14) + "This is some more text"), "<a href=\"test\"></a>#{"\n<p>This is some more text</p>" * 15}")
+    assert_plaintext(("This is some more text\n\n" * 14) + "This is some more text", "<a href=\"test\"></a>#{"\n<p>This is some more text</p>" * 15}")
 
     # links that go outside of line should wrap nicely
     assert_plaintext "Long text before the actual link and then LINK TEXT \n( http://www.long.link ) and then more text that does not wrap", 'Long text before the actual link and then <a href="http://www.long.link"/>LINK TEXT</a> and then more text that does not wrap'
