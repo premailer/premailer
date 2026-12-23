@@ -2,6 +2,9 @@
 
 ### Unreleased
 
+- Keep colors that HTML attributes cannot represent, such as `rgba()` or `hsl()`, in CSS instead of moving them to
+  `bgcolor`, where browsers read them as an unrelated color (#413).
+
 ### Version 1.35.0
 
 - `<link rel="stylesheet">` only reads local files when the html is a file path or
