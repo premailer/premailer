@@ -62,7 +62,7 @@ module HtmlToPlainText
       hlevel = $1.to_i
 
       htext = $2
-      htext.gsub!(/<br\s*\/?>/i, "\n") # handle <br>s
+      htext.gsub!(/<br(?:[\s\/][^>]*)?>/i, "\n") # handle <br>s
       htext.gsub!(/<\/?[^>]*>/i, '') # strip tags
 
       # determine maximum line length
@@ -96,7 +96,7 @@ module HtmlToPlainText
 
     # paragraphs and line breaks
     txt.gsub!(/<\/p>/i, "\n\n")
-    txt.gsub!(/<br[\/ ]*>/i, "\n")
+    txt.gsub!(/<br(?:[\s\/][^>]*)?>/i, "\n")
 
     # strip remaining tags
     txt.gsub!(/<\/?[^>]*>/, '')

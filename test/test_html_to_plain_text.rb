@@ -132,12 +132,16 @@ END_HTML
     assert_plaintext "Test text\nTest text", "\n<p>Test text<br/>Test text</p>\n"
     assert_plaintext "Test text\nTest text", "\n<p>Test text<br> \tTest text<br></p>\n"
     assert_plaintext "Test text\n\nTest text", "Test text<br><BR />Test text"
+    assert_plaintext "Test text\nTest text", "Test text<br class='wide'>Test text"
+    assert_plaintext "Test text\nTest text", "Test text<br\nstyle=\"line-height: 2\" />Test text"
+    assert_plaintext "Test text", "Test <broken>text</broken>"
   end
 
   def test_headings
     assert_plaintext "****\nTest\n****", "<h1>Test</h1>"
     assert_plaintext "****\nTest\n****", "\t<h1>\nTest</h1> "
     assert_plaintext "***********\nTest line 1\nTest 2\n***********", "\t<h1>\nTest line 1<br>Test 2</h1> "
+    assert_plaintext "***********\nTest line 1\nTest 2\n***********", "\t<h1>\nTest line 1<br class='wide'>Test 2</h1> "
     assert_plaintext "****\nTest\n****\n\n****\nTest\n****", "<h1>Test</h1> <h1>Test</h1>"
     assert_plaintext "----\nTest\n----", "<h2>Test</h2>"
     assert_plaintext "Test\n----", "<h3> <span class='a'>Test </span></h3>"
