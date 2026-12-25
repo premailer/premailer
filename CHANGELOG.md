@@ -4,6 +4,7 @@
 
 - Keep colors that HTML attributes cannot represent, such as `rgba()` or `hsl()`, in CSS instead of moving them to
   `bgcolor`, where browsers read them as an unrelated color (#413).
+- Unquoted background images such as `url(image.png)` no longer end up as `background="url(image.png)"`
 
 ### Version 1.35.0
 
