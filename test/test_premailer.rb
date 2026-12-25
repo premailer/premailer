@@ -191,6 +191,60 @@ END_HTML
     end
   end
 
+  def test_colors_without_html_equivalent_remain_in_css
+    colors = [
+      'rgba(0, 0, 0, 0.05)',
+      'hsl(210, 40%, 98%)',
+      'hsla(210, 40%, 98%, 0.5)',
+      'oklch(98.5% 0.002 247.839)',
+      '#ffffff80',
+      'currentColor',
+      'inherit'
+    ]
+    [:nokogiri, :nokogiri_fast, :nokogumbo].each do |adapter|
+      colors.product(['', ' !important'], [false, true]).each do |color, important, preserve_style|
+        html = "<table><tr><td style='background-color: #{color}#{important}'>hi</td></tr></table>"
+        premailer = Premailer.new(html, with_html_string: true, adapter: adapter, preserve_style_attribute: preserve_style)
+        premailer.to_inline_css
+        td = premailer.processed_doc.at('td')
+        assert_includes td['style'], "#{color}#{important}", "Using: #{adapter}"
+        assert_nil td['bgcolor'], "Using: #{adapter}"
+      end
+    end
+  end
+
+  def test_background_image_stays_with_a_color_without_html_equivalent
+    [:nokogiri, :nokogiri_fast, :nokogumbo].each do |adapter|
+      html = "<table style='background: rgba(0, 0, 0, 0.05) url(\"image.png\") no-repeat'><tr><td>hi</td></tr></table>"
+      premailer = Premailer.new(html, with_html_string: true, adapter: adapter)
+      premailer.to_inline_css
+      table = premailer.processed_doc.at('table')
+      assert_equal 'background: rgba(0, 0, 0, 0.05) url("image.png") no-repeat;', table['style'], "Using: #{adapter}"
+      assert_nil table['bgcolor'], "Using: #{adapter}"
+      assert_nil table['background'], "Using: #{adapter}"
+    end
+  end
+
+  def test_html_colors_still_become_html_attributes
+    colors = {
+      '#fff' => '#fff',
+      '#FAFAFA' => '#FAFAFA',
+      'WhiteSmoke' => 'WhiteSmoke',
+      'transparent' => 'transparent',
+      'rgb(250, 250, 250)' => 'FAFAFA'
+    }
+    [:nokogiri, :nokogiri_fast, :nokogumbo].each do |adapter|
+      colors.to_a.product(['', ' !important']).each do |(color, attribute), important|
+        html = "<table><tr><td style='background-color: #{color}#{important}'>hi</td></tr></table>"
+        premailer = Premailer.new(html, with_html_string: true, adapter: adapter)
+        premailer.to_inline_css
+        td = premailer.processed_doc.at('td')
+        assert_equal attribute, td['bgcolor'], "Using: #{adapter}"
+        assert_equal '', td['style'], "Using: #{adapter}"
+      end
+    end
+  end
+
   def test_background_urls_without_quotes_become_html_attributes
     adapters = [:nokogiri, :nokogiri_fast, :nokogumbo]
     [
@@ -458,7 +512,8 @@ END_HTML
     pm = Premailer.new(html, :with_html_string => true, :rgb_to_hex_attributes => true, :remove_scripts => true, :adapter => :nokogiri)
     pm.to_inline_css
     doc = pm.processed_doc
-    assert_equal 'rgb(111 222 / 1)', doc.at('table')['bgcolor']
+    assert_nil doc.at('table')['bgcolor']
+    assert_includes doc.at('table')['style'], 'rgb(111 222 / 1)'
   end
 
   def test_non_rgb_color

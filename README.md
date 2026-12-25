@@ -82,6 +82,10 @@ Each of these CSS declarations will be copied to appropriate element's attribute
 Background image URLs on tables are copied to the HTML `background` attribute.
 Gradients remain in inline CSS because that attribute only supports image URLs.
 
+Background colors become `bgcolor` attributes when HTML has the same color: hex colors, names and
+`rgb()` with whole numbers. Others, such as `rgba()` or `hsl()`, remain in inline CSS together with
+the background image.
+
 For example
 
 ```css

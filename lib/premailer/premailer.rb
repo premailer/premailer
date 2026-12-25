@@ -43,6 +43,9 @@ class Premailer
   # Reset selectors regexp.
   RE_RESET_SELECTORS = /^(:\#outlook|body.*|\.ReadMsgBody|\.ExternalClass|img|\#backgroundTable)$/
 
+  # Colors that mean the same in an HTML attribute (e.g. bgcolor) as in CSS.
+  RE_HTML_COLOR = /\A(?:#?\h{6}|#\h{3}|#{(CssParser::NAMED_COLOURS - ['inherit', 'currentColor']).join('|')})\z/i
+
   # list of HTMLEntities to fix
   # source: http://stackoverflow.com/questions/2812781/how-to-convert-webpage-apostrophe-8217-to-ascii-39-in-ruby-1-
   HTML_ENTITIES = {
@@ -298,6 +301,17 @@ class Premailer
     return false unless css_attr == 'float'
 
     !merged[css_attr].match?(/\A\s*(?:left|right)\s*(?:!important\s*)?;?\s*\z/i)
+  end
+
+  # Keep e.g. background-color: rgba(0, 0, 0, 0.05) in CSS: browsers do not ignore a color
+  # they cannot read in an HTML attribute, they turn its characters into an unrelated color.
+  # The image stays with its color, a background shorthand in CSS would hide it in an attribute.
+  def css_background_without_html_color?(css_attr, merged) # :nodoc:
+    return false unless ['background-color', 'background-image'].include?(css_attr)
+
+    color = merged['background-color'].gsub(/;$|\s*!important/i, '').strip
+    color = ensure_hex(color) if @options[:rgb_to_hex_attributes]
+    !color.empty? && !color.match?(RE_HTML_COLOR)
   end
 
   def load_css_from_local_file!(path)
