@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+- Unquoted background images such as `url(image.png)` no longer end up as `background="url(image.png)"`
+
 ### Version 1.35.0
 
 - `<link rel="stylesheet">` only reads local files when the html is a file path or

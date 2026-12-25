@@ -191,6 +191,24 @@ END_HTML
     end
   end
 
+  def test_background_urls_without_quotes_become_html_attributes
+    adapters = [:nokogiri, :nokogiri_fast, :nokogumbo]
+    [
+      'background-image: url(https://example.com/image.png)',
+      'background-image: url( https://example.com/image.png )',
+      "background-image: url( 'https://example.com/image.png' )",
+      'background: #fff url(https://example.com/image.png) no-repeat'
+    ].each do |css|
+      adapters.each do |adapter|
+        html = "<style>table { #{css} }</style><table><tr><td>hi</td></tr></table>"
+        premailer = Premailer.new(html, with_html_string: true, adapter: adapter)
+        premailer.to_inline_css
+        table = premailer.processed_doc.at('table')
+        assert_equal 'https://example.com/image.png', table['background'], "Using: #{adapter}, #{css}"
+      end
+    end
+  end
+
   def test_avoid_changing_css_to_attributes
     [:nokogiri, :nokogiri_fast, :nokogumbo].each do |adapter|
       html = '<table><td style="background-color: #FFF;"></td></table>'

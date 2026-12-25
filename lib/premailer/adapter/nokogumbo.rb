@@ -87,8 +87,8 @@ class Premailer
               if el[html_attr].nil? && !merged[css_attr].empty?
                 new_val = merged[css_attr].dup
 
-                # Remove url() function wrapper
-                new_val.gsub!(/url\((['"])(.*?)\1\)/, '\2')
+                # Remove url() function wrapper, the quotes are optional
+                new_val.gsub!(/url\(\s*(['"]?)(.*?)\1\s*\)/, '\2')
 
                 # Remove !important, trailing semi-colon, and leading/trailing whitespace
                 new_val.gsub!(/;$|\s*!important/, '').strip!
