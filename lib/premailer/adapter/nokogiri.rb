@@ -232,13 +232,16 @@ class Premailer
       # Whether `selector` can match something, false means its document-wide search can be skipped.
       def selector_can_match?(selector, tokens_in_doc) # :nodoc:
         # Selectors with a functional pseudo-class (e.g. :not(...)) can match by the absence of a token
-        # and escapes can hide token boundaries, so those are always searched.
-        return true if selector.include?("(") || selector.include?("\\")
+        # and escapes or non-ASCII characters can hide token boundaries, so those are always searched.
+        return true if selector.include?("(") || selector.include?("\\") || !selector.ascii_only?
+
+        # Drop quoted values so their content (e.g. [href$=".pdf"], [name="user[email]"]) is not mistaken for a token
+        selector = selector.gsub(/"[^"]*"|'[^']*'/, "")
 
         # An attribute selector needs its named attribute to exist
         return false unless selector.scan(ATTR_IN_SELECTOR).all? { |(n)| tokens_in_doc[:attrs].include?(n) }
 
-        # Drop attribute selectors so a quoted value (e.g. [href$=".pdf"]) is not mistaken for a class or id
+        # Drop attribute selectors, only classes, ids and element types are left
         structural = selector.gsub(/\[[^\]]*\]/, "")
 
         # Every class, id and element type the selector names must exist somewhere in the document
