@@ -563,6 +563,28 @@ END_HTML
     assert_equal '<p id="present" title="t" style="color: blue; margin: 0;">x</p><span>y</span>', pm.to_inline_css
   end
 
+  def test_non_ascii_selectors_match
+    css = ".größe { color: red } p#straße { margin: 0 } .a-é.b { color: blue }"
+    html = '<p class="größe">x</p><p id="straße">y</p><p class="a-é b">z</p>'
+    [:nokogiri, :nokogiri_fast, :nokogumbo].each do |adapter|
+      pm = Premailer.new(html, with_html_string: true, css_string: css, adapter: adapter, input_encoding: "UTF-8")
+      pm.to_inline_css
+      styles = pm.processed_doc.search("p").map { |p| p["style"] }
+      assert_equal ["color: red;", "margin: 0;", "color: blue;"], styles, "Using: #{adapter}"
+    end
+  end
+
+  def test_attribute_selectors_with_brackets_in_the_value_match
+    css = %([name="user[email]"] { color: red } [title='] .x'] { color: blue })
+    html = '<input name="user[email]"><p title="] .x">x</p>'
+    [:nokogiri, :nokogiri_fast, :nokogumbo].each do |adapter|
+      pm = Premailer.new(html, with_html_string: true, css_string: css, adapter: adapter)
+      pm.to_inline_css
+      assert_equal "color: red;", pm.processed_doc.at("input")["style"], "Using: #{adapter}"
+      assert_equal "color: blue;", pm.processed_doc.at("p")["style"], "Using: #{adapter}"
+    end
+  end
+
   def test_html_fragment_with_default_encoding
     [:nokogiri, :nokogiri_fast, :nokogumbo].each do |adapter|
       pm = Premailer.new('<p class="a">é</p>', with_html_string: true, css_string: '.a { color: red }', html_fragment: true, adapter: adapter)

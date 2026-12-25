@@ -2,6 +2,9 @@
 
 ### Unreleased
 
+- Nokogiri adapter: styles for selectors with non-ASCII names (`.größe`) or brackets in a quoted attribute value
+  (`[name="user[email]"]`) are no longer dropped
+
 ### Version 1.36.0
 
 - Keep colors that HTML attributes cannot represent, such as `rgba()` or `hsl()`, in CSS instead of moving them to
