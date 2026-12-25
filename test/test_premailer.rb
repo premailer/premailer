@@ -241,6 +241,10 @@ END_HTML
         td = premailer.processed_doc.at('td')
         assert_equal attribute, td['bgcolor'], "Using: #{adapter}"
         assert_equal '', td['style'], "Using: #{adapter}"
+      end
+    end
+  end
+
   def test_background_urls_without_quotes_become_html_attributes
     adapters = [:nokogiri, :nokogiri_fast, :nokogumbo]
     [
