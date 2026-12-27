@@ -2,6 +2,9 @@
 
 ### Unreleased
 
+- Nokogiri adapter: styles for selectors with non-ASCII names (`.größe`) or brackets in a quoted attribute value
+  (`[name="user[email]"]`) are no longer dropped
+
 ### Version 1.37.0
 
 - Omit comments from plain-text output, including the content of Outlook conditional comments (#110).
