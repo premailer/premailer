@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+### Version 1.37.0
+
 - Omit comments from plain-text output, including the content of Outlook conditional comments (#110).
 - `<br>` tags with attributes, such as `<br class="wide">`, are line breaks in the plain-text output instead of joining
   the words around them
