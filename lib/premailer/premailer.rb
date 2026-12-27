@@ -466,6 +466,8 @@ class Premailer
     warn "Attempting to append_query_string: #{queries}" if @options[:verbose]
 
     doc.search('a, area').each do |el|
+      next if el['data-premailer'] == 'ignore'
+
       href = el.attributes['href'].to_s.strip
       next if href.nil? || href.empty?
 
@@ -527,6 +529,8 @@ class Premailer
       next if tags.empty?
 
       tags.each do |tag|
+        next if tag['data-premailer'] == 'ignore'
+
         # skip links that look like they have merge tags
         # and mailto, ftp, etc...
         if /^([%<{\#\[]|data:|tel:|file:|sms:|callto:|facetime:|mailto:|ftp:|gopher:|cid:)/i.match?(tag.attributes[attribute].to_s)

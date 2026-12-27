@@ -75,9 +75,18 @@ Premailer looks for a few CSS attributes that make working with tables a bit eas
 | -premailer-cellpadding | Available on `table` elements |
 | -premailer-cellspacing | Available on `table` elements |
 | -premailer-align | Available on `table` elements |
-| data-premailer="ignore" | Available on `link` and `style` elements. Premailer will ignore these elements entirely. |
+| data-premailer="ignore" | Skips `link` and `style` elements entirely. Preserves `href`, `src` and `background` on the marked element during URL rewriting. |
 
 Each of these CSS declarations will be copied to appropriate element's attribute.
+
+To keep an unsubscribe link or a template variable intact when using
+`base_url` or `link_query_string`, mark the individual element. Premailer
+still inlines its CSS and rewrites URLs on child elements as usual.
+
+```html
+<a data-premailer="ignore" href="https://example.com/unsubscribe?token=abc">Unsubscribe</a>
+<img data-premailer="ignore" src="avatars/{{user_id}}.png" alt="Profile">
+```
 
 Background image URLs on tables are copied to the HTML `background` attribute.
 Gradients remain in inline CSS because that attribute only supports image URLs.

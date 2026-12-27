@@ -7,6 +7,62 @@ class TestLinks < Premailer::TestCase
     premailer.to_inline_css
   end
 
+  def test_ignored_link_keeps_unsubscribe_merge_tag
+    html = '<a data-premailer="ignore" href="*|UNSUB|*">Unsubscribe</a>'
+    premailer = Premailer.new(html, with_html_string: true, base_url: 'https://example.com/')
+
+    assert_equal 'Unsubscribe ( *|UNSUB|* )', premailer.to_plain_text
+    assert_equal '*|UNSUB|*', Nokogiri::HTML(premailer.to_inline_css).at('a')['href']
+  end
+
+  def test_ignored_links_skip_query_string
+    html = <<~HTML
+      <a data-premailer="ignore" href="/manage?token=abc#settings">Manage</a>
+      <map name="links">
+        <area data-premailer="ignore" href="/unsubscribe">
+        <area href="/offers">
+      </map>
+    HTML
+    premailer = Premailer.new(html, with_html_string: true, link_query_string: 'source=email')
+    hrefs = Nokogiri::HTML(premailer.to_inline_css).css('a, area').map { |link| link['href'] }
+
+    assert_equal ['/manage?token=abc#settings', '/unsubscribe', '/offers?source=email'], hrefs
+  end
+
+  def test_ignored_template_link_still_gets_inline_styles
+    html = <<~HTML
+      <style>a { color: red; }</style>
+      <a data-premailer="ignore" href="users/{{user_id}}">Profile</a>
+      <a href="news">News</a>
+    HTML
+    options = { with_html_string: true, base_url: 'https://example.com/', link_query_string: 'source=email' }
+    [:nokogiri, :nokogiri_fast, :nokogumbo].each do |adapter|
+      premailer = Premailer.new(html, options.merge(adapter: adapter))
+      profile, news = Nokogiri::HTML(premailer.to_inline_css).css('a')
+
+      assert_equal 'users/{{user_id}}', profile['href'], adapter
+      assert_match(/color: red/, profile['style'], adapter)
+      assert_equal 'https://example.com/news?source=email', news['href'], adapter
+    end
+  end
+
+  def test_ignored_template_urls_only_apply_to_the_marked_element
+    html = <<~HTML
+      <table data-premailer="ignore" background="themes/{{theme}}.png">
+        <tr><td>
+          <img data-premailer="ignore" src="avatars/{{user_id}}.png">
+          <img src="logo.png">
+        </td></tr>
+      </table>
+    HTML
+    premailer = Premailer.new(html, with_html_string: true, base_url: 'https://example.com/')
+    doc = Nokogiri::HTML(premailer.to_inline_css)
+
+    assert_equal 'themes/{{theme}}.png', doc.at('table')['background']
+    assert_equal 'avatars/{{user_id}}.png', doc.css('img').first['src']
+    assert_equal 'https://example.com/logo.png', doc.css('img').last['src']
+  end
+
   def test_appending_link_query_string
     qs = 'utm_source=1234&tracking=good&amp;doublescape'
     opts = { :base_url => 'http://example.com/', :link_query_string => qs, :with_html_string => true, :adapter => :nokogiri }

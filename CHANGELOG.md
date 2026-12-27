@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+- Use `data-premailer="ignore"` to preserve an element's `href`, `src` and `background` when applying `base_url` or `link_query_string`.
+
 ### Version 1.37.0
 
 - Omit comments from plain-text output, including the content of Outlook conditional comments (#110).
