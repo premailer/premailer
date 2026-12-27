@@ -3,6 +3,9 @@ require 'nokogiri'
 
 # Support functions for Premailer
 module HtmlToPlainText
+  # <br>, <br/>, <br class="x"> but not <broken>
+  BR_TAG = /<br(?:[\s\/][^>]*)?>/i
+
   # Returns the text in UTF-8 format with all HTML tags removed
   #
   # HTML content can be omitted from the output by surrounding it in the following comments:
@@ -20,8 +23,8 @@ module HtmlToPlainText
     # text version
     txt.gsub!(/<!-- start text\/html -->.*?<!-- end text\/html -->/m, '')
 
-    # Metadata is not readable text, even when styles are preserved in HTML.
-    txt.gsub!(/<(script|style)\b[^>]*>.*?<\/\1\s*>/im, '')
+    # Comments and metadata are not readable text, even when styles are preserved in HTML.
+    txt.gsub!(/<!--.*?-->|<(script|style)\b[^>]*>.*?<\/\1\s*>/im, '')
 
     # replace images with their alt attributes
     # for img tags with "" for attribute quotes
@@ -62,7 +65,7 @@ module HtmlToPlainText
       hlevel = $1.to_i
 
       htext = $2
-      htext.gsub!(/<br(?:[\s\/][^>]*)?>/i, "\n") # handle <br>s
+      htext.gsub!(BR_TAG, "\n") # handle <br>s
       htext.gsub!(/<\/?[^>]*>/i, '') # strip tags
 
       # determine maximum line length
@@ -96,7 +99,7 @@ module HtmlToPlainText
 
     # paragraphs and line breaks
     txt.gsub!(/<\/p>/i, "\n\n")
-    txt.gsub!(/<br(?:[\s\/][^>]*)?>/i, "\n")
+    txt.gsub!(BR_TAG, "\n")
 
     # strip remaining tags
     txt.gsub!(/<\/?[^>]*>/, '')
