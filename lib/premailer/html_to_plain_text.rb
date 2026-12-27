@@ -20,8 +20,8 @@ module HtmlToPlainText
     # text version
     txt.gsub!(/<!-- start text\/html -->.*?<!-- end text\/html -->/m, '')
 
-    # Metadata is not readable text, even when styles are preserved in HTML.
-    txt.gsub!(/<(script|style)\b[^>]*>.*?<\/\1\s*>/im, '')
+    # Comments and metadata are not readable text, even when styles are preserved in HTML.
+    txt.gsub!(/<!--.*?-->|<(script|style)\b[^>]*>.*?<\/\1\s*>/im, '')
 
     # replace images with their alt attributes
     # for img tags with "" for attribute quotes

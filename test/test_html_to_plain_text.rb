@@ -71,6 +71,26 @@ END_HTML
     assert_plaintext '<script>example</script>', '&lt;script&gt;example&lt;/script&gt;'
   end
 
+  def test_omits_comments
+    assert_plaintext 'Hello', 'Hello<!-- note: a > b, <b>draft</b> -->'
+    assert_plaintext 'Hello', "Hello<!--\n<p>old</p>\n-->"
+    assert_plaintext 'Hello', 'Hello<!-- <a href="https://example.com">old link -->'
+    assert_plaintext 'onetwo', 'one<!-- <style> -->two<!-- </style> -->'
+  end
+
+  def test_omits_outlook_conditional_comments
+    html = <<~HTML
+      <p>Welcome</p>
+      <!--[if mso]><v:roundrect href="https://example.com"><center>Sign up</center></v:roundrect><![endif]-->
+      <!--[if !mso]><!--><a href="https://example.com">Sign up</a><!--<![endif]-->
+    HTML
+
+    [:nokogiri, :nokogiri_fast, :nokogumbo].each do |adapter|
+      premailer = Premailer.new(html, :with_html_string => true, :adapter => adapter)
+      assert_equal "Welcome\n\nSign up ( https://example.com )", premailer.to_plain_text, "Using: #{adapter}"
+    end
+  end
+
   def test_specialchars
     assert_plaintext 'cédille garçon & à ñ', 'c&eacute;dille gar&#231;on &amp; &agrave; &ntilde;'
   end
@@ -243,10 +263,10 @@ END_HTML
   end
 
   def test_unterminated_anchor_tag
-    assert_plaintext("Example -->", <<-HTML)
+    assert_plaintext("Example", <<-HTML)
             <th>
-          <!-- <a href="https://www.example.com">
-                Example -->
+          <a href="https://www.example.com">
+                Example
             </th>
     HTML
   end

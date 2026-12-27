@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+- Omit comments from plain-text output, including the content of Outlook conditional comments (#110).
+
 ### Version 1.36.0
 
 - Keep colors that HTML attributes cannot represent, such as `rgba()` or `hsl()`, in CSS instead of moving them to
