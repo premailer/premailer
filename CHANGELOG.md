@@ -2,6 +2,9 @@
 
 ### Unreleased
 
+- Do not inline `<style>` elements whose `media` attribute does not apply to screens, such as `media="print"`; they
+  stay in the document, matching how `<link>` stylesheets are already filtered by `media`
+
 ### Version 1.37.0
 
 - Omit comments from plain-text output, including the content of Outlook conditional comments (#110).

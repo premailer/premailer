@@ -550,6 +550,24 @@ END_HTML
     refute_match /display: block/, @doc.at('#iphone').attributes['style'].to_s
   end
 
+  def test_style_tag_media_attribute
+    html = <<~HTML
+      <html><head>
+      <style media="print">p { color: red }</style>
+      <style media="screen">p { font-size: 12px }</style>
+      </head><body><p>Test</p></body></html>
+    HTML
+
+    [:nokogiri, :nokogiri_fast, :nokogumbo].each do |adapter|
+      premailer = Premailer.new(html, :with_html_string => true, :adapter => adapter)
+      premailer.to_inline_css
+      doc = premailer.processed_doc
+
+      assert_equal 'font-size: 12px;', doc.at('p')['style'], "Using: #{adapter}"
+      assert_equal ['print'], doc.search('style').map { |style| style['media'] }, "Using: #{adapter}"
+    end
+  end
+
   def test_input_encoding
     html_special_characters = "Ää, Öö, Üü"
     pm = Premailer.new(html_special_characters, :with_html_string => true, :adapter => :nokogiri, :input_encoding => "UTF-8")
