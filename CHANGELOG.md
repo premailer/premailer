@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+- Document how to keep CSS fallback declarations in a style block (#433).
+
 ### Version 1.37.0
 
 - Omit comments from plain-text output, including the content of Outlook conditional comments (#110).
