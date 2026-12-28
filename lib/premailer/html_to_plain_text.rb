@@ -60,11 +60,11 @@ module HtmlToPlainText
     end
 
     # handle headings (H1-H6)
-    txt.gsub!(/(<\/h[1-6]>)/i, "\n\\1") # move closing tags to new lines
-    txt.gsub!(/\s*<h([1-6]+)[^>]*>\s*(.*)\s*<\/h[1-6]+>/i) do |_s|
+    # the text of a heading can span several lines
+    txt.gsub!(/\s*<h([1-6]+)[^>]*>(.*?)<\/h[1-6]+>/im) do |_s|
       hlevel = $1.to_i
 
-      htext = $2
+      htext = $2.strip
       htext.gsub!(BR_TAG, "\n") # handle <br>s
       htext.gsub!(/<\/?[^>]*>/i, '') # strip tags
 
