@@ -130,6 +130,11 @@ END_HTML
     assert_plaintext "* item 1\n* item 2\n* item 3", "<li>item 1</li> \t\n <li>item 2</li> <li> item 3</li>\n"
   end
 
+  def test_link_elements_are_not_list_items
+    assert_plaintext 'Hello', '<link rel="stylesheet" href="a.css">Hello'
+    assert_plaintext '* item', '<li class="a">item</li>'
+  end
+
   def test_stripping_html
     assert_plaintext 'test text', "<p class=\"123'45 , att\" att=tester>test <span class='te\"st'>text</span>\n"
   end

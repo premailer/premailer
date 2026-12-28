@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+- `<link>` tags are no longer turned into `* ` list bullets in the plain-text output
+
 ### Version 1.37.0
 
 - Omit comments from plain-text output, including the content of Outlook conditional comments (#110).
