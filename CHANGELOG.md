@@ -1,6 +1,10 @@
 ## Premailer CHANGELOG
 
 ### Unreleased
+
+- `remove_ids: true` no longer breaks links to named anchors such as `<a name="story">`, or in-page links from
+  `<area>` (#88).
+
 ### Version 1.38.0
 
 - Convert `rgb()` colors with percentage components, such as `rgb(100%, 0%, 0%)`, to hex for HTML attributes
