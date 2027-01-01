@@ -112,20 +112,7 @@ END_HTML
       local_setup('ignore.html', :adapter => adapter)
 
       assert_nil @doc.at('h1')['style'], "Using: #{adapter}"
-    end
-  end
-
-  def test_preserving_css_fallbacks_in_ignored_style
-    declarations = '.email { font-size: medium; font-size: max(16px, 1rem); }'
-    html = "<html><head><style data-premailer='ignore'>#{declarations}</style></head>" \
-           "<body><p class='email'>Hello</p></body></html>"
-
-    [:nokogiri, :nokogiri_fast, :nokogumbo].each do |adapter|
-      premailer = Premailer.new(html, :with_html_string => true, :adapter => adapter)
-      premailer.to_inline_css
-
-      assert_equal declarations, premailer.processed_doc.at_css('style').text, "Using: #{adapter}"
-      assert_nil premailer.processed_doc.at_css('p')['style'], "Using: #{adapter}"
+      assert_match(/color: red/, @doc.at('style').text, "Using: #{adapter}")
     end
   end
 

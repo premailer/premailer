@@ -98,27 +98,6 @@ will result in
 <table cellspacing='5' width='500'>
 ```
 
-## Keeping CSS fallback declarations
-
-When Premailer inlines styles, its CSS parser resolves each property to one
-value. In a rule with `font-size: medium` followed by `font-size: max(16px, 1rem)`,
-the first value is dropped.
-
-If your recipients' email clients support embedded styles, keep the fallback
-pair in a separate `<style data-premailer="ignore">` block:
-
-```html
-<style data-premailer="ignore">
-  .email {
-    font-size: medium;
-    font-size: max(16px, 1rem);
-  }
-</style>
-```
-
-Premailer keeps both declarations in that block. Clients that strip embedded
-styles will ignore the entire block.
-
 ## Plain text version
 
 Premailer can generate a plain text version of your HTML. Links and images will be inlined.
@@ -250,6 +229,17 @@ yarn build:emails
 ### Caveat
 
 The variables must be declared before use. Otherwise, their values when called will be set to `undefined`.
+
+## Keeping CSS fallback declarations
+
+The CSS parser keeps one value per property, so in `font-size: medium; font-size: max(16px, 1rem)` the first is dropped.
+To keep both, put the rule in a `<style data-premailer="ignore">` block. Premailer leaves it untouched.
+
+```html
+<style data-premailer="ignore">
+  .email { font-size: medium; font-size: max(16px, 1rem); }
+</style>
+```
 
 ## Contributions
 
