@@ -148,7 +148,7 @@ class Premailer
         if @options[:remove_ids]
           # find all anchor's targets and hash them
           targets = []
-          doc.search("a[@href^='#']").each do |el|
+          doc.search("a[@href^='#'], area[@href^='#']").each do |el|
             target = el.get_attribute('href')[1..]
             targets << target
             el.set_attribute('href', "#" + Digest::SHA256.hexdigest(target))
@@ -161,6 +161,11 @@ class Premailer
             else
               el.remove_attribute('id')
             end
+          end
+          # anchors can also be link targets by name
+          doc.search("a[@name]").each do |el|
+            name = el.get_attribute('name')
+            el.set_attribute('name', Digest::SHA256.hexdigest(name)) if targets.include?(name)
           end
         end
 

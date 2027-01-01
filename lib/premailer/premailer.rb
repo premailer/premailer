@@ -163,7 +163,7 @@ class Premailer
   # @option options [Boolean] :preserve_style_attribute Preserve original style attribute
   # @option options [String] :css_string Pass CSS as a string
   # @option options [Boolean] :rgb_to_hex_attributes Convert RBG to Hex colors. Default is false.
-  # @option options [Boolean] :remove_ids Remove ID attributes whenever possible and convert IDs used as anchors to hashed to avoid collisions in webmail programs.  Default is false.
+  # @option options [Boolean] :remove_ids Remove ID attributes whenever possible and convert IDs and anchor names that are link targets to hashes to avoid collisions in webmail programs.  Default is false.
   # @option options [Boolean] :remove_classes Remove class attributes. Default is false.
   # @option options [Boolean] :remove_comments Remove html comments. Default is false.
   # @option options [Boolean] :remove_scripts Remove <tt>script</tt> elements. Default is true.

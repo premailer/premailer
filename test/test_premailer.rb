@@ -391,6 +391,26 @@ END_HTML
     end
   end
 
+  def test_remove_ids_keeps_links_to_named_anchors
+    html = <<END_HTML
+    <html> <body>
+		<a href="#story">Story</a> <map name="map"><area href="#story"></map>
+		<p><a name="story">Story</a> <a name="other">Other</a> <input name="story"></p>
+		</body> </html>
+END_HTML
+
+    [:nokogiri, :nokogiri_fast, :nokogumbo].each do |adapter|
+      pm = Premailer.new(html, :with_html_string => true, :remove_ids => true, :adapter => adapter)
+      pm.to_inline_css
+      doc = pm.processed_doc
+      hashed_name = doc.at('a[href]')['href'][1..]
+      refute_equal 'story', hashed_name, "Using: #{adapter}"
+      assert_equal "##{hashed_name}", doc.at('area')['href'], "Using: #{adapter}"
+      assert_equal [hashed_name, 'other'], doc.search('a[name]').map { |el| el['name'] }, "Using: #{adapter}"
+      assert_equal 'story', doc.at('input')['name'], "Using: #{adapter}"
+    end
+  end
+
   def test_reset_contenteditable
     html = <<-___
     <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
