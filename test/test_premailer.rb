@@ -501,6 +501,34 @@ END_HTML
     assert_equal 'FAFAFA', doc.at('table')['bgcolor']
   end
 
+  def test_rgb_color_with_percentage_components
+    html = <<-END_HTML
+    <html> <head> <style>table { background-color: rgb(100%, 0%, 50%); } </style>
+    <body>
+    <table> <tr> <td> Test </td> </tr> </table>
+    </body> </html>
+    END_HTML
+
+    pm = Premailer.new(html, :with_html_string => true, :rgb_to_hex_attributes => true, :remove_scripts => true, :adapter => :nokogiri)
+    pm.to_inline_css
+    doc = pm.processed_doc
+    assert_equal 'FF0080', doc.at('table')['bgcolor']
+  end
+
+  def test_rgb_color_components_are_clamped
+    html = <<-END_HTML
+    <html> <head> <style>table { background-color: rgb(300 0 0 / 1); } </style>
+    <body>
+    <table> <tr> <td> Test </td> </tr> </table>
+    </body> </html>
+    END_HTML
+
+    pm = Premailer.new(html, :with_html_string => true, :rgb_to_hex_attributes => true, :remove_scripts => true, :adapter => :nokogiri)
+    pm.to_inline_css
+    doc = pm.processed_doc
+    assert_equal 'FF0000', doc.at('table')['bgcolor']
+  end
+
   def test_rgb_color_is_not_matched_without_three_color_arguments
     html = <<-END_HTML
     <html> <head> <style>table { background-color: rgb(111 222 / 1); } </style>

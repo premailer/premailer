@@ -2,6 +2,9 @@
 
 ### Unreleased
 
+- Convert `rgb()` colors with percentage components, such as `rgb(100%, 0%, 0%)`, to hex for HTML attributes
+  like numeric components, and clamp out-of-range components the way browsers do
+
 ### Version 1.37.0
 
 - Omit comments from plain-text output, including the content of Outlook conditional comments (#110).
