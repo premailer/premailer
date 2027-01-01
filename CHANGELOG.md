@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+- Do not inline `<style>` elements whose `media` attribute does not apply to screens, such as `media="print"`; they
+  stay in the document, matching how `<link>` stylesheets are already filtered by `media`
 - `<link>` tags are no longer turned into `* ` list bullets in the plain-text output
 - Document how to keep CSS fallback declarations in a style block (#433).
 - Nokogiri adapter: styles for selectors with non-ASCII names (`.größe`) or brackets in a quoted attribute value
