@@ -130,6 +130,11 @@ END_HTML
     assert_plaintext "* item 1\n* item 2\n* item 3", "<li>item 1</li> \t\n <li>item 2</li> <li> item 3</li>\n"
   end
 
+  def test_link_elements_are_not_list_items
+    assert_plaintext 'Hello', '<link rel="stylesheet" href="a.css">Hello'
+    assert_plaintext '* item', '<li class="a">item</li>'
+  end
+
   def test_stripping_html
     assert_plaintext 'test text', "<p class=\"123'45 , att\" att=tester>test <span class='te\"st'>text</span>\n"
   end
@@ -282,6 +287,20 @@ END_HTML
     assert_plaintext 'foobar ( http://example.com/ )', '<a attr=\'attr\'>foo</a><a href="http://example.com/">bar</a>'
     assert_plaintext 'foobar ( http://example.com/ )', "<a attr='attr'>foo</a><a href='http://example.com/'>bar</a>"
     assert_plaintext 'foobar ( http://example.com/ )', "<a attr=\"attr\">foo</a><a href='http://example.com/'>bar</a>"
+  end
+
+  def test_link_href_attribute_variants
+    assert_plaintext 'x ( http://example.com/ )', '<A HREF="http://example.com/">x</A>'
+    assert_plaintext 'x ( http://example.com/ )', '<a href = "http://example.com/">x</a>'
+    assert_plaintext 'x ( http://example.com/ )', '<a href=http://example.com/>x</a>'
+    assert_plaintext 'x ( http://example.com/ )', '<a data-href="http://wrong.example/" href="http://example.com/">x</a>'
+    assert_plaintext 'href="not-a-link"', '<a name="anchor">href="not-a-link"</a>'
+    assert_plaintext 'mail me ( a@example.com )', '<a href=mailto:a@example.com>mail me</a>'
+  end
+
+  def test_image_alt_attribute_variants
+    assert_plaintext 'right', '<img data-alt="wrong" alt="right" src="x.png">'
+    assert_plaintext 'spaced', '<img src="x.png" alt = "spaced">'
   end
 
   def assert_plaintext(out, raw, msg = nil, line_length = 65)
