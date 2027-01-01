@@ -2,7 +2,9 @@
 require 'bundler/setup'
 require 'rake/testtask'
 require "bundler/gem_tasks"
+
 require 'bump/tasks'
+Bump.changelog = true
 
 GEM_ROOT = File.dirname(__FILE__).freeze unless defined?(GEM_ROOT)
 
