@@ -284,6 +284,20 @@ END_HTML
     assert_plaintext 'foobar ( http://example.com/ )', "<a attr=\"attr\">foo</a><a href='http://example.com/'>bar</a>"
   end
 
+  def test_link_href_attribute_variants
+    assert_plaintext 'x ( http://example.com/ )', '<A HREF="http://example.com/">x</A>'
+    assert_plaintext 'x ( http://example.com/ )', '<a href = "http://example.com/">x</a>'
+    assert_plaintext 'x ( http://example.com/ )', '<a href=http://example.com/>x</a>'
+    assert_plaintext 'x ( http://example.com/ )', '<a data-href="http://wrong.example/" href="http://example.com/">x</a>'
+    assert_plaintext 'href="not-a-link"', '<a name="anchor">href="not-a-link"</a>'
+    assert_plaintext 'mail me ( a@example.com )', '<a href=mailto:a@example.com>mail me</a>'
+  end
+
+  def test_image_alt_attribute_variants
+    assert_plaintext 'right', '<img data-alt="wrong" alt="right" src="x.png">'
+    assert_plaintext 'spaced', '<img src="x.png" alt = "spaced">'
+  end
+
   def assert_plaintext(out, raw, msg = nil, line_length = 65)
     assert_equal out, convert_to_text(raw, line_length), msg
   end
