@@ -3,6 +3,10 @@
 ### Unreleased
 
 - `<link>` tags are no longer turned into `* ` list bullets in the plain-text output
+- Document how to keep CSS fallback declarations in a style block (#433).
+- Nokogiri adapter: styles for selectors with non-ASCII names (`.größe`) or brackets in a quoted attribute value
+  (`[name="user[email]"]`) are no longer dropped
+- Fix plain-text link and image attribute parsing #502
 
 ### Version 1.37.0
 

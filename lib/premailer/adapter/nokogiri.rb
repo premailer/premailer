@@ -10,6 +10,15 @@ class Premailer
       ID_IN_SELECTOR = /#([\w-]+)/
       ATTR_IN_SELECTOR = /\[\s*([\w-]+)/
       TYPE_IN_SELECTOR = /(?:\A|[\s>+~])([a-zA-Z][\w-]*)/
+      # Selectors the token scans above read correctly: ASCII names, combinators, pseudo-classes without arguments
+      # and attribute selectors whose quoted value has no brackets. Anything else is always searched.
+      PREFILTERABLE_SELECTOR = /
+        \A(?:
+          [\w\s.#>+~*,-]
+          | :{1,2}[\w-]+
+          | \[\s*[\w-]+\s*(?:[~|^$*]?=\s*(?:"[^"\[\]]*"|'[^'\[\]]*'|[\w-]+)\s*[iIsS]?\s*)?\]
+        )+\z
+      /x
 
       include AdapterHelper::RgbToHex
 
@@ -231,9 +240,9 @@ class Premailer
 
       # Whether `selector` can match something, false means its document-wide search can be skipped.
       def selector_can_match?(selector, tokens_in_doc) # :nodoc:
-        # Selectors with a functional pseudo-class (e.g. :not(...)) can match by the absence of a token
-        # and escapes can hide token boundaries, so those are always searched.
-        return true if selector.include?("(") || selector.include?("\\")
+        # Only selectors the token scans can read are filtered, everything else (e.g. :not(...), escapes,
+        # non-ASCII names) is always searched since a misread token would drop styles.
+        return true unless PREFILTERABLE_SELECTOR.match?(selector)
 
         # An attribute selector needs its named attribute to exist
         return false unless selector.scan(ATTR_IN_SELECTOR).all? { |(n)| tokens_in_doc[:attrs].include?(n) }

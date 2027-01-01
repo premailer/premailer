@@ -32,22 +32,27 @@ module HtmlToPlainText
     # eg. the following formats:
     # <img alt="" />
     # <img alt="">
-    txt.gsub!(/<img[^>]+?alt="([^"]*)"[^>]*>/i, '\1')
+    txt.gsub!(/<img[^>]*?\salt\s*=\s*"([^"]*)"[^>]*>/i, '\1')
 
     # for img tags with '' for attribute quotes
     # with or without closing tag
     # eg. the following formats:
     # <img alt='' />
     # <img alt=''>
-    txt.gsub!(/<img[^>]+?alt='([^']*)'[^>]*>/i, '\1')
+    txt.gsub!(/<img[^>]*?\salt\s*=\s*'([^']*)'[^>]*>/i, '\1')
 
     # links
-    txt.gsub!(/<a\s+([^>]+)>(.*?)<\/a>/im) do |s|
+    txt.gsub!(/<a\s+([^>]+)>(.*?)<\/a>/im) do |_s|
+      attributes = $1
       text = $2.strip
 
-      match = /href=(['"])(?:mailto:)?(.+?)\1/.match(s)
+      # Only look for href in the opening tag's attributes, so that
+      # data-href and href-like link text are not mistaken for it.
+      # Attribute names are case-insensitive and may have whitespace
+      # around the =, and the value may be unquoted.
+      match = /(?:\A|\s)href\s*=\s*(?:(['"])(.+?)\1|([^\s>"'][^\s>]*))/i.match(attributes)
       if match
-        href = match[2]
+        href = (match[2] || match[3]).sub(/\Amailto:/i, '')
       end
 
       if text.empty?
