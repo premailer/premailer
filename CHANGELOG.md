@@ -4,6 +4,7 @@
 
 - Nokogiri adapter: styles for selectors with non-ASCII names (`.größe`) or brackets in a quoted attribute value
   (`[name="user[email]"]`) are no longer dropped
+- Fix plain-text link and image attribute parsing #502
 
 ### Version 1.37.0
 
