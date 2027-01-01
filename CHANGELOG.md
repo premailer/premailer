@@ -1,6 +1,7 @@
 ## Premailer CHANGELOG
 
 ### Unreleased
+### Version 1.38.0
 
 - Convert `rgb()` colors with percentage components, such as `rgb(100%, 0%, 0%)`, to hex for HTML attributes
   like numeric components, and clamp out-of-range components the way browsers do
