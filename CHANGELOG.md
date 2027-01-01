@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+- Convert `rgb()` colors with percentage components, such as `rgb(100%, 0%, 0%)`, to hex for HTML attributes
+  like numeric components, and clamp out-of-range components the way browsers do
 - Do not inline `<style>` elements whose `media` attribute does not apply to screens, such as `media="print"`; they
   stay in the document, matching how `<link>` stylesheets are already filtered by `media`
 - `<link>` tags are no longer turned into `* ` list bullets in the plain-text output

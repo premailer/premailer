@@ -4,18 +4,19 @@
 module AdapterHelper
   module RgbToHex
     def to_hex(str)
-      str.to_i.to_s(16).rjust(2, '0').upcase
+      value = str.end_with?('%') ? str.to_f * 255 / 100 : str.to_f
+      value.clamp(0, 255).round.to_s(16).rjust(2, '0').upcase
     end
 
     def rgb?(color)
       pattern = %r{
       rgb
       \(\s*                    # literal open, with optional whitespace
-      (\d{1,3})                # capture 1-3 digits
+      (-?\d+(?:\.\d+)?%?)      # capture a number or percentage
       (?:\s*,\s*|\s+)          # comma or whitespace
-      (\d{1,3})                # capture 1-3 digits
+      (-?\d+(?:\.\d+)?%?)      # capture a number or percentage
       (?:\s*,\s*|\s+)          # comma or whitespacee
-      (\d{1,3})                # capture 1-3 digits
+      (-?\d+(?:\.\d+)?%?)      # capture a number or percentage
       \s*(?:/\s*\d*\.?\d*%?)? # optional alpha modifier
       \s*\)                    # literal close, with optional whitespace
       }x
