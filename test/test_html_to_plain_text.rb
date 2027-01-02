@@ -172,6 +172,13 @@ END_HTML
     assert_plaintext "Test\n----", "<h3> <span class='a'>Test </span></h3>"
   end
 
+  def test_headings_spanning_several_lines
+    assert_plaintext "***********\nTest line 1\nTest 2\n***********", "<h1>Test line 1\nTest 2</h1>"
+    assert_plaintext "-----------\nTest line 1\nTest 2\n-----------\n\ntext", "<h2>\n  Test line 1\n  Test 2\n</h2>\n<p>text</p>"
+    assert_plaintext "Test line 1\nTest 2\n-----------", "<h3><span>Test line 1\nTest 2</span></h3>"
+    assert_plaintext "*\nA\n*\n\n-\nB\n-", "<h1>A</h1><h2>B</h2>"
+  end
+
   def test_wrapping_lines
     raw = ''
     100.times { raw += 'test ' }

@@ -13,6 +13,9 @@
   (`[name="user[email]"]`) are no longer dropped
 - Fix plain-text link and image attribute parsing #502
 
+- Headings whose text spans several lines get their `***` / `---` lines in the plain-text output, like headings
+  written on a single line
+
 ### Version 1.37.0
 
 - Omit comments from plain-text output, including the content of Outlook conditional comments (#110).
