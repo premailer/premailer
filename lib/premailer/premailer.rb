@@ -314,6 +314,14 @@ class Premailer
     !color.empty? && !color.match?(RE_HTML_COLOR)
   end
 
+  # For XHTML 1.0 doctypes libxml2 writes its own xmlns first on <html>, even if the HTML parser kept the document's
+  # one as a plain attribute. Drop the second one: XML does not allow it and HTML parsers ignore it.
+  # The atomic group skips the doctype and comments, which can contain an <html> tag of their own.
+  def serialize_xhtml(doc, encoding) # :nodoc:
+    prolog = /(?>(?:<!--.*?-->|<[!?][^>]*>|\s)*)/m
+    doc.to_xhtml(:encoding => encoding).sub(/\A(#{prolog}<html xmlns="[^"]*"(?:[^">]*"[^"]*")*) xmlns="[^"]*"/, '\1')
+  end
+
   def load_css_from_local_file!(path)
     css_block = +''
     path.delete_prefix!('file:')
