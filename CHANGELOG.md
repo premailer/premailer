@@ -2,7 +2,7 @@
 
 ### Unreleased
 
-- Use `data-premailer="ignore"` to preserve an element's `href`, `src` and `background` when applying `base_url` or `link_query_string`.
+- Add `keep_urls` to preserve URLs matching a regular expression when resolving links or adding query strings.
 
 ### Version 1.37.0
 
