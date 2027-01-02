@@ -158,7 +158,7 @@ class Premailer
         @processed_doc = doc
         if xhtml?
           # we don't want to encode carriage returns
-          @processed_doc.to_xhtml(:encoding => @options[:output_encoding]).gsub(/&\#(xD|13);/i, "\r")
+          serialize_xhtml(@processed_doc, @options[:output_encoding]).gsub(/&\#(xD|13);/i, "\r")
         else
           @processed_doc.to_html(:encoding => @options[:output_encoding])
         end
@@ -208,7 +208,7 @@ class Premailer
       # @return [String] HTML.
       def to_s
         if xhtml?
-          @doc.to_xhtml(:encoding => nil)
+          serialize_xhtml(@doc, nil)
         else
           @doc.to_html(:encoding => nil)
         end

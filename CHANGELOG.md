@@ -1,6 +1,9 @@
 ## Premailer CHANGELOG
 
 ### Unreleased
+
+- XHTML 1.0 output no longer writes `xmlns` twice on `<html>` when the input declares it (#178)
+
 ### Version 1.38.0
 
 - Convert `rgb()` colors with percentage components, such as `rgb(100%, 0%, 0%)`, to hex for HTML attributes

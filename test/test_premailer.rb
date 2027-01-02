@@ -65,6 +65,35 @@ class TestPremailer < Premailer::TestCase
     end
   end
 
+  def test_xhtml_namespace_written_once
+    html_tag = '<html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml">'
+    comment = '<!-- <html xmlns="urn:a" xmlns="urn:b"> -->'
+    doctypes = [
+      '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">',
+      '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">'
+    ]
+    [:nokogiri, :nokogiri_fast, :nokogumbo].each do |adapter|
+      doctypes.each do |doctype|
+        pm = Premailer.new("#{doctype}\n#{comment}#{html_tag}<body><p>test</p></body></html>", :with_html_string => true, :adapter => adapter)
+        [pm.to_inline_css, pm.to_s].each do |output|
+          assert_includes output, comment, "Using: #{adapter}"
+          assert_includes output, html_tag, "Using: #{adapter}"
+        end
+      end
+    end
+  end
+
+  def test_xhtml_namespace_matches_attribute_selector
+    html = <<~HTML
+      <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+      <html xmlns="http://www.w3.org/1999/xhtml"><body><p>test</p></body></html>
+    HTML
+    [:nokogiri, :nokogiri_fast, :nokogumbo].each do |adapter|
+      pm = Premailer.new(html, :with_html_string => true, :adapter => adapter, :css_string => 'html[xmlns] p { color: red }')
+      assert_includes pm.to_inline_css, '<p style="color: red;">', "Using: #{adapter}"
+    end
+  end
+
   def test_non_self_closing_html_tags
     [:nokogiri, :nokogiri_fast, :nokogumbo].each do |adapter|
       remote_setup('html4.html', :adapter => adapter)
