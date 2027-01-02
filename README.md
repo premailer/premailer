@@ -42,6 +42,24 @@ end
 The plain-text version excludes the contents of `<style>` and `<script>`
 elements, including styles retained in HTML with `preserve_styles: true`.
 
+### Keeping template URLs intact
+
+Pass a regular expression as `keep_urls` to preserve matching `href`, `src` and
+`background` values. Premailer checks each URL before applying `base_url`
+or adding `link_query_string`. CSS inlining still applies.
+
+```ruby
+html = '<a href="*|UNSUB|*">Unsubscribe</a><a href="news">News</a>'
+premailer = Premailer.new(html, with_html_string: true,
+                         base_url: 'https://example.com/',
+                         link_query_string: 'source=email',
+                         keep_urls: /\A\*\|UNSUB\|\*\z/)
+```
+
+The unsubscribe URL stays `*|UNSUB|*`. The news URL becomes
+`https://example.com/news?source=email`. Choose a narrow pattern in your
+application. Validate untrusted URLs separately from URL rewriting.
+
 ## Adapters
 
 1. nokogiri (default)

@@ -1,6 +1,9 @@
 ## Premailer CHANGELOG
 
 ### Unreleased
+
+- Add `keep_urls` to preserve URLs matching a regular expression when resolving links or adding query strings.
+
 ### Version 1.38.0
 
 - Convert `rgb()` colors with percentage components, such as `rgb(100%, 0%, 0%)`, to hex for HTML attributes

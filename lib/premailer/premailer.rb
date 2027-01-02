@@ -157,6 +157,7 @@ class Premailer
   # @option options [Fixnum] :line_length Line length used by to_plain_text. Default is 65.
   # @option options [Fixnum] :warn_level What level of CSS compatibility warnings to show (see {Premailer::Warnings}, default is Warnings::SAFE).
   # @option options [String] :link_query_string A string to append to every <tt>a href=""</tt> link. Do not include the initial <tt>?</tt>.
+  # @option options [Regexp] :keep_urls Skip base URL and query string rewriting for matching href, src and background values.
   # @option options [String] :base_url Used to calculate absolute URLs for local files.
   # @option options [Array(String)] :css Manually specify CSS stylesheets.
   # @option options [Boolean] :css_to_attributes Copy related CSS attributes into HTML attributes (e.g. background-color to bgcolor). Default is true.
@@ -192,6 +193,7 @@ class Premailer
       :line_length => 65,
       :link_query_string => nil,
       :base_url => nil,
+      :keep_urls => nil,
       :rgb_to_hex_attributes => true,
       :remove_classes => false,
       :remove_ids => false,
@@ -234,6 +236,10 @@ class Premailer
     @css_files = [@options[:css]].flatten
 
     @css_warnings = []
+
+    unless @options[:keep_urls].nil? || @options[:keep_urls].is_a?(Regexp)
+      raise ArgumentError, 'keep_urls must be a Regexp'
+    end
 
     @base_url = nil
     @base_dir = nil
@@ -471,6 +477,7 @@ class Premailer
     doc.search('a, area').each do |el|
       href = el.attributes['href'].to_s.strip
       next if href.nil? || href.empty?
+      next if @options[:keep_urls]&.match?(href)
 
       next if /[\#{\[<%]/.match?(href[0, 1]) # don't bother with anchors or special-looking links
 
@@ -530,6 +537,8 @@ class Premailer
       next if tags.empty?
 
       tags.each do |tag|
+        next if @options[:keep_urls]&.match?(tag[attribute].strip)
+
         # skip links that look like they have merge tags
         # and mailto, ftp, etc...
         if /^([%<{\#\[]|data:|tel:|file:|sms:|callto:|facetime:|mailto:|ftp:|gopher:|cid:)/i.match?(tag.attributes[attribute].to_s)
