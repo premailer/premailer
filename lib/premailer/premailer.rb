@@ -407,11 +407,14 @@ class Premailer
             @css_parser.load_uri!(link_uri, { :only_media_types => [:screen, :handheld], :integrity => tag.attributes['integrity']&.to_s })
           end
 
-        elsif tag.to_s.strip =~ /^<style/i && @options[:include_style_tags]
+        elsif tag.to_s.strip =~ /^<style/i && @options[:include_style_tags] && media_type_ok?(tag.attributes['media'])
           @css_parser.add_block!(tag.inner_html, :base_uri => @base_url, :base_dir => @base_dir, :only_media_types => [:screen, :handheld])
         end
       end
-      tags.remove unless @options[:preserve_styles]
+      unless @options[:preserve_styles]
+        # <style> elements for other media, such as print, were not inlined: keep them in the document
+        tags.each { |tag| tag.remove unless tag.name == 'style' && !media_type_ok?(tag.attributes['media']) }
+      end
     end
   end
 

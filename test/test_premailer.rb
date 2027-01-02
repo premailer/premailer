@@ -112,6 +112,7 @@ END_HTML
       local_setup('ignore.html', :adapter => adapter)
 
       assert_nil @doc.at('h1')['style'], "Using: #{adapter}"
+      assert_match(/color: red/, @doc.at('style').text, "Using: #{adapter}")
     end
   end
 
@@ -501,6 +502,34 @@ END_HTML
     assert_equal 'FAFAFA', doc.at('table')['bgcolor']
   end
 
+  def test_rgb_color_with_percentage_components
+    html = <<-END_HTML
+    <html> <head> <style>table { background-color: rgb(100%, 0%, 50%); } </style>
+    <body>
+    <table> <tr> <td> Test </td> </tr> </table>
+    </body> </html>
+    END_HTML
+
+    pm = Premailer.new(html, :with_html_string => true, :rgb_to_hex_attributes => true, :remove_scripts => true, :adapter => :nokogiri)
+    pm.to_inline_css
+    doc = pm.processed_doc
+    assert_equal 'FF0080', doc.at('table')['bgcolor']
+  end
+
+  def test_rgb_color_components_are_clamped
+    html = <<-END_HTML
+    <html> <head> <style>table { background-color: rgb(300 0 0 / 1); } </style>
+    <body>
+    <table> <tr> <td> Test </td> </tr> </table>
+    </body> </html>
+    END_HTML
+
+    pm = Premailer.new(html, :with_html_string => true, :rgb_to_hex_attributes => true, :remove_scripts => true, :adapter => :nokogiri)
+    pm.to_inline_css
+    doc = pm.processed_doc
+    assert_equal 'FF0000', doc.at('table')['bgcolor']
+  end
+
   def test_rgb_color_is_not_matched_without_three_color_arguments
     html = <<-END_HTML
     <html> <head> <style>table { background-color: rgb(111 222 / 1); } </style>
@@ -550,6 +579,24 @@ END_HTML
     refute_match /display: block/, @doc.at('#iphone').attributes['style'].to_s
   end
 
+  def test_style_tag_media_attribute
+    html = <<~HTML
+      <html><head>
+      <style media="print">p { color: red }</style>
+      <style media="screen">p { font-size: 12px }</style>
+      </head><body><p>Test</p></body></html>
+    HTML
+
+    [:nokogiri, :nokogiri_fast, :nokogumbo].each do |adapter|
+      premailer = Premailer.new(html, :with_html_string => true, :adapter => adapter)
+      premailer.to_inline_css
+      doc = premailer.processed_doc
+
+      assert_equal 'font-size: 12px;', doc.at('p')['style'], "Using: #{adapter}"
+      assert_equal ['print'], doc.search('style').map { |style| style['media'] }, "Using: #{adapter}"
+    end
+  end
+
   def test_input_encoding
     html_special_characters = "Ää, Öö, Üü"
     pm = Premailer.new(html_special_characters, :with_html_string => true, :adapter => :nokogiri, :input_encoding => "UTF-8")
@@ -561,6 +608,36 @@ END_HTML
     html = '<p id="present" title="t">x</p><span>y</span>'
     pm = Premailer.new(html, with_html_string: true, css_string: css, html_fragment: true)
     assert_equal '<p id="present" title="t" style="color: blue; margin: 0;">x</p><span>y</span>', pm.to_inline_css
+  end
+
+  def test_non_ascii_selectors_match
+    css = ".größe { color: red } p#straße { margin: 0 } .a-é.b { color: blue }"
+    html = '<p class="größe">x</p><p id="straße">y</p><p class="a-é b">z</p>'
+    [:nokogiri, :nokogiri_fast, :nokogumbo].each do |adapter|
+      pm = Premailer.new(html, with_html_string: true, css_string: css, adapter: adapter, input_encoding: "UTF-8")
+      pm.to_inline_css
+      styles = pm.processed_doc.search("p").map { |p| p["style"] }
+      assert_equal ["color: red;", "margin: 0;", "color: blue;"], styles, "Using: #{adapter}"
+    end
+  end
+
+  def test_attribute_selectors_with_brackets_in_the_value_match
+    css = %([name="user[email]"] { color: red } [title='] .x'] { color: blue })
+    html = '<input name="user[email]"><p title="] .x">x</p>'
+    [:nokogiri, :nokogiri_fast, :nokogumbo].each do |adapter|
+      pm = Premailer.new(html, with_html_string: true, css_string: css, adapter: adapter)
+      pm.to_inline_css
+      assert_equal "color: red;", pm.processed_doc.at("input")["style"], "Using: #{adapter}"
+      assert_equal "color: blue;", pm.processed_doc.at("p")["style"], "Using: #{adapter}"
+    end
+  end
+
+  def test_selectors_the_prefilter_cannot_read_are_still_searched
+    css = %q(p:not(.gone) { color: red } .a\:b { left: 0 } [title="a#b.c"] { margin: 0 } p:first-child { top: 0 })
+    html = '<p class="a:b" title="a#b.c">x</p>'
+    pm = Premailer.new(html, with_html_string: true, css_string: css, html_fragment: true)
+    assert_equal '<p class="a:b" title="a#b.c" style="color: red; left: 0; top: 0; margin: 0;">x</p>',
+                 pm.to_inline_css
   end
 
   def test_html_fragment_with_default_encoding

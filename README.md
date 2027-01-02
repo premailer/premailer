@@ -248,6 +248,17 @@ yarn build:emails
 
 The variables must be declared before use. Otherwise, their values when called will be set to `undefined`.
 
+## Keeping CSS fallback declarations
+
+The CSS parser keeps one value per property, so in `font-size: medium; font-size: max(16px, 1rem)` the first is dropped.
+To keep both, put the rule in a `<style data-premailer="ignore">` block. Premailer leaves it untouched.
+
+```html
+<style data-premailer="ignore">
+  .email { font-size: medium; font-size: max(16px, 1rem); }
+</style>
+```
+
 ## Contributions
 
 Contributions are most welcome.

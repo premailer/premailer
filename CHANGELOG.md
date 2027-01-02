@@ -4,6 +4,18 @@
 
 - Add `keep_urls` to preserve URLs matching a regular expression when resolving links or adding query strings.
 
+### Version 1.38.0
+
+- Convert `rgb()` colors with percentage components, such as `rgb(100%, 0%, 0%)`, to hex for HTML attributes
+  like numeric components, and clamp out-of-range components the way browsers do
+- Do not inline `<style>` elements whose `media` attribute does not apply to screens, such as `media="print"`; they
+  stay in the document, matching how `<link>` stylesheets are already filtered by `media`
+- `<link>` tags are no longer turned into `* ` list bullets in the plain-text output
+- Document how to keep CSS fallback declarations in a style block (#433).
+- Nokogiri adapter: styles for selectors with non-ASCII names (`.größe`) or brackets in a quoted attribute value
+  (`[name="user[email]"]`) are no longer dropped
+- Fix plain-text link and image attribute parsing #502
+
 ### Version 1.37.0
 
 - Omit comments from plain-text output, including the content of Outlook conditional comments (#110).
